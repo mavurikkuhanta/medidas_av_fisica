@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma de Estudos Aprofundados</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://css.gg/css?@import url(https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap)" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f0f4f8; }
+        .tab-btn { transition: all 0.3s ease; white-space: nowrap; }
+        .tab-btn.active { border-bottom-color: #3b82f6; color: #3b82f6; font-weight: 600; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* Estilos do Jogo da Forca */
+        .question-panel-btn { display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; margin-bottom: 0.5rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; background-color: #f8fafc; transition: all 0.2s; }
+        .question-panel-btn:hover { background-color: #eff6ff; border-color: #93c5fd; transform: translateY(-2px); }
+        .letter-box { width: 2.5rem; height: 2.5rem; border-bottom: 3px solid #374151; font-size: 1.5rem; text-transform: uppercase; }
+        .keyboard-btn { min-width: 2.5rem; height: 2.5rem; }
+        .keyboard-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        /* Estilos dos Mapas e Quadros */
+        .interactive-toggle { cursor: pointer; display: flex; justify-content: space-between; align-items: center; border-left: 3px solid #3b82f6; transition: background-color 0.2s; }
+        .interactive-toggle:hover { background-color: #f1f5f9; }
+        .interactive-toggle .chevron { transition: transform 0.3s ease-in-out; }
+        .interactive-content { max-height: 0; overflow: hidden; transition: max-height 0.5s ease-in-out; }
+        .interactive-toggle.open + .interactive-content { max-height: 2000px; }
+        .interactive-toggle.open .chevron { transform: rotate(90deg); }
+        .didactic-frame { border: 1px solid #e2e8f0; border-left-width: 4px; border-left-color: #3b82f6; }
+        .didactic-frame th { background-color: #f1f5f9; }
+        /* Níveis de Dificuldade */
+        .level-facil { border-left-color: #22c55e; }
+        .level-medio { border-left-color: #f97316; }
+        .level-moderado { border-left-color: #ef4444; }
+        .level-dificil { border-left-color: #8b5cf6; }
+        /* Respostas Discursivas */
+        .discursive-answer { max-height: 0; overflow: hidden; transition: max-height 0.5s ease-in-out; background-color: #f8fafc; border-left: 4px solid #60a5fa; }
+        /* Estilos do Modal (Pop-up) */
+        #modal-container { transition: opacity 0.3s ease; }
+        #modal-content { transition: transform 0.3s ease; }
+    </style>
+</head>
+<body class="antialiased text-slate-800">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+        <header class="text-center mb-8">
+            <h1 id="main-title" class="text-3xl sm:text-4xl font-bold text-slate-900">Plataforma de Estudos</h1>
+            <p id="main-subtitle" class="mt-2 text-lg text-slate-600">Uma ferramenta de revisão completa e aprofundada.</p>
+        </header>
+
+        <div class="mb-6 border-b border-slate-200">
+            <nav class="flex -mb-px overflow-x-auto" aria-label="Tabs">
+                <button class="tab-btn active border-b-2 border-transparent py-4 px-6 text-center font-medium" data-tab="quiz">📝 Questões Objetivas</button>
+                <button class="tab-btn border-b-2 border-transparent py-4 px-6 text-center font-medium" data-tab="discursive">✍️ Questões Discursivas</button>
+                <button class="tab-btn border-b-2 border-transparent py-4 px-6 text-center font-medium" data-tab="hangman">🤔 Jogo da Forca</button>
+                <button class="tab-btn border-b-2 border-transparent py-4 px-6 text-center font-medium" data-tab="frames">📊 Quadros Didáticos</button>
+                <button class="tab-btn border-b-2 border-transparent py-4 px-6 text-center font-medium" data-tab="mindmaps">🧠 Mapas Mentais</button>
+                <button class="tab-btn border-b-2 border-transparent py-4 px-6 text-center font-medium" data-tab="topics">🔑 Tópicos-Chave</button>
+            </nav>
+        </div>
+
+        <main>
+            <div id="quiz" class="tab-content active"></div>
+            <div id="discursive" class="tab-content"></div>
+            <div id="hangman" class="tab-content"></div>
+            <div id="frames" class="tab-content"></div>
+            <div id="mindmaps" class="tab-content"></div>
+            <div id="topics" class="tab-content"></div>
+        </main>
+    </div>
+
+    <!-- Modal Container -->
+    <div id="modal-container" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden flex items-center justify-center p-4">
+        <div id="modal-content" class="bg-white rounded-lg shadow-xl p-6 max-w-2xl w-full relative transform scale-95">
+            <button id="modal-close-btn" class="absolute -top-3 -right-3 text-gray-100 bg-gray-800 rounded-full h-8 w-8 flex items-center justify-center hover:bg-red-600 focus:outline-none text-2xl leading-none">&times;</button>
+            <h3 id="modal-title" class="text-xl font-bold mb-4 text-blue-700"></h3>
+            <div id="modal-body" class="text-sm overflow-y-auto max-h-[70vh]"></div>
+        </div>
+    </div>
+    
+    <script>
+        // =======================================================================
+        // ARQUIVO DE CONTEÚDO - MEDIDAS E AVALIAÇÃO EM EDUCAÇÃO FÍSICA E ESPORTE
+        // =======================================================================
+
+        const disciplinaNome = "Medidas e Avaliação em Educação Física e Esporte";
+
+        const quizData = {
+            facil: [
+                { question: "O ato de usar uma fita métrica e registrar a circunferência da cintura de um aluno em 85 cm é um exemplo de:", options: ["Avaliação", "Teste", "Medida", "Critério"], answer: "Medida" },
+                { question: "Qual o principal objetivo de uma avaliação física inicial antes de começar um programa de exercícios?", options: ["Apenas para motivar o cliente", "Para coletar dados iniciais que servirão de base para a prescrição e acompanhamento", "Para cumprir uma burocracia da academia", "Para provar que o profissional é qualificado"], answer: "Para coletar dados iniciais que servirão de base para a prescrição e acompanhamento" },
+                { question: "Um professor calcula o IMC de um aluno e o classifica como 'sobrepeso'. Este processo completo de coletar, calcular e interpretar é chamado de:", options: ["Medida", "Avaliação", "Teste", "Norma"], answer: "Avaliação" },
+                { question: "A balança utilizada para verificar a massa corporal de um indivíduo é considerada um:", options: ["Critério", "Norma", "Teste", "Avaliação"], answer: "Teste" },
+                { question: "Qual a principal limitação do Índice de Massa Corporal (IMC) quando analisado isoladamente?", options: ["É muito difícil de calcular", "Não diferencia massa gorda de massa magra", "Só se aplica a crianças", "É uma medida subjetiva"], answer: "Não diferencia massa gorda de massa magra" },
+                { question: "Se um programa de treinamento visa o ganho de massa muscular no braço, qual a medida mais direta para monitorar este objetivo?", options: ["A massa corporal total", "O IMC", "A perimetria do braço", "A dobra cutânea da coxa"], answer: "A perimetria do braço" },
+                { question: "Um valor elevado na Relação Cintura-Quadril (RCQ) está associado a um maior risco de qual tipo de doença?", options: ["Doenças respiratórias", "Doenças cardiovasculares", "Lesões musculares", "Problemas de flexibilidade"], answer: "Doenças cardiovasculares" },
+                { question: "O instrumento utilizado para medir as dobras cutâneas e estimar a gordura subcutânea é chamado de:", options: ["Estadiômetro", "Balança de bioimpedância", "Fita métrica", "Adipômetro"], answer: "Adipômetro" },
+                { question: "Um teste é considerado válido quando:", options: ["Produz sempre o mesmo resultado", "É fácil de aplicar", "Mede aquilo que se propõe a medir", "É livre da influência do avaliador"], answer: "Mede aquilo que se propõe a medir" },
+                { question: "Comparar o resultado de um aluno no teste de corrida com uma tabela de resultados de milhares de outros alunos da mesma idade e sexo é usar uma:", options: ["Norma de referência", "Critério de referência", "Avaliação formativa", "Medida de objetividade"], answer: "Norma de referência" },
+            ],
+            medio: [
+                { question: "Dois avaliadores medem a mesma dobra cutânea no mesmo indivíduo e obtêm resultados muito diferentes. Isso indica uma falha primária em qual critério de qualidade?", options: ["Validade", "Fidedignidade", "Objetividade", "Normalização"], answer: "Objetividade" },
+                { question: "Um avaliador aplica o mesmo teste de flexibilidade (sentar e alcançar) duas vezes seguidas no mesmo atleta e obtém resultados quase idênticos. Isso sugere que o teste possui alta:", options: ["Validade", "Fidedignidade", "Objetividade", "Padronização"], answer: "Fidedignidade" },
+                { question: "Um treinador usa um teste de arremesso de medicine ball para medir a potência de membros superiores, acreditando que ele reflete bem a força explosiva. Se essa crença for verdadeira, o teste tem alta:", options: ["Validade", "Fidedignidade", "Reprodutibilidade", "Economia"], answer: "Validade" },
+                { question: "Uma balança descalibrada que consistentemente adiciona 1 kg a todas as pesagens introduz que tipo de erro?", options: ["Erro grosseiro", "Erro aleatório", "Erro sistemático", "Erro de amostragem"], answer: "Erro sistemático" },
+                { question: "Para passar em um concurso, um candidato precisa correr 2400 metros em no máximo 12 minutos. Este padrão de desempenho é um exemplo de:", options: ["Norma de referência", "Critério de referência", "Avaliação subjetiva", "Erro de medida"], answer: "Critério de referência" },
+                { question: "Um avaliador, por distração, anota 35 mm para uma dobra cutânea que na verdade media 25 mm. Que tipo de erro foi cometido?", options: ["Erro sistemático", "Erro aleatório", "Erro grosseiro", "Erro padrão"], answer: "Erro grosseiro" },
+                { question: "Qual a principal vantagem de usar a medida de dobras cutâneas em vez de apenas o IMC para avaliar um fisiculturista?", options: ["É mais rápido de calcular", "Permite estimar a composição corporal, diferenciando gordura de músculo", "O IMC não se aplica a atletas", "É um método mais barato"], answer: "Permite estimar a composição corporal, diferenciando gordura de músculo" },
+                { question: "Ao notar uma assimetria de 3 cm entre a perimetria da coxa direita e esquerda de um cliente, um profissional deve:", options: ["Ignorar, pois é normal", "Sugerir a inclusão de exercícios unilaterais para corrigir o desequilíbrio", "Aumentar a carga em ambos os lados igualmente", "Parar o treinamento de pernas"], answer: "Sugerir a inclusão de exercícios unilaterais para corrigir o desequilíbrio" },
+                { question: "A principal razão para o uso de equações preditivas ao medir dobras cutâneas é:", options: ["Tornar a medida mais difícil", "Estimar a densidade corporal e, a partir dela, o percentual de gordura", "Calcular o IMC do indivíduo", "Verificar a calibração do adipômetro"], answer: "Estimar a densidade corporal e, a partir dela, o percentual de gordura" },
+                { question: "A 'padronização' de um teste físico refere-se a:", options: ["Usar sempre o mesmo equipamento", "Garantir que o teste seja aplicado da mesma forma para todos os avaliados", "Comparar os resultados com uma norma", "Garantir que o teste seja válido"], answer: "Garantir que o teste seja aplicado da mesma forma para todos os avaliados" },
+            ],
+            moderado: [
+                { question: "Um pesquisador desenvolve um novo teste de agilidade e o aplica junto com um teste 'padrão-ouro' já validado. Se os resultados dos dois testes apresentarem uma alta correlação, isso fortalece qual tipo de validade do novo teste?", options: ["Validade de conteúdo", "Validade de critério concorrente", "Validade de construto", "Validade facial"], answer: "Validade de critério concorrente" },
+                { question: "O Erro Padrão da Medida (EPM) é uma estatística associada a qual critério de qualidade de um teste?", options: ["Validade", "Objetividade", "Fidedignidade", "Padronização"], answer: "Fidedignidade" },
+                { question: "Em qual das seguintes populações o uso do IMC como único indicador de risco à saúde seria MAIS problemático?", options: ["Idosos sedentários", "Crianças em fase de crescimento", "Fisiculturistas e atletas de força", "Adultos com estilo de vida moderadamente ativo"], answer: "Fisiculturistas e atletas de força" },
+                { question: "Um protocolo de avaliação da composição corporal que combina medidas de dobras cutâneas, perimetrias e diâmetros ósseos é um exemplo de abordagem:", options: ["Duplamente indireta", "Direta", "Fracionada ou multicompartimental", "Subjetiva"], answer: "Fracionada ou multicompartimental" },
+                { question: "A avaliação somatotipológica de Heath-Carter classifica o físico em três componentes. Quais são eles?", options: ["Força, velocidade e resistência", "Massa gorda, massa magra e água", "Endomorfia, mesomorfia e ectomorfia", "Validade, fidedignidade e objetividade"], answer: "Endomorfia, mesomorfia e ectomorfia" },
+                { question: "A bioimpedância elétrica (BIA) se baseia em qual princípio para estimar a composição corporal?", options: ["Na absorção de raios-X pelos tecidos", "Na diferença de condutividade elétrica entre o tecido magro (rico em água) e o tecido gordo (pobre em água)", "No deslocamento de água em um tanque (pesagem hidrostática)", "Na espessura da gordura subcutânea medida com adipômetro"], answer: "Na diferença de condutividade elétrica entre o tecido magro (rico em água) e o tecido gordo (pobre em água)" },
+                { question: "A utilização de um banco de altura específica (ex: 33 cm) no teste de Queen's College Step Test é um exemplo de qual aspecto fundamental da testagem?", options: ["Validade", "Critério", "Padronização do protocolo", "Norma"], answer: "Padronização do protocolo" },
+                { question: "Um teste de 1-RM (uma repetição máxima) no supino é um exemplo de avaliação da aptidão física relacionada a qual componente?", options: ["Resistência muscular", "Força muscular máxima", "Flexibilidade", "Agilidade"], answer: "Força muscular máxima" },
+                { question: "O teste de Cooper (correr a maior distância possível em 12 minutos) é utilizado para estimar qual variável fisiológica?", options: ["VO2 máximo", "Frequência cardíaca máxima", "Limiar de lactato", "Força explosiva"], answer: "VO2 máximo" },
+                { question: "Por que a desidratação pode invalidar os resultados de uma avaliação por bioimpedância?", options: ["Porque não afeta os resultados", "Porque aumenta a resistência elétrica do corpo, levando a uma superestimação do percentual de gordura", "Porque diminui a resistência elétrica do corpo, levando a uma subestimação do percentual de gordura", "Porque afeta apenas a medida da massa corporal, não a de gordura"], answer: "Porque aumenta a resistência elétrica do corpo, levando a uma superestimação do percentual de gordura" },
+            ],
+            dificil: [
+                { question: "Qual a diferença entre validade de critério concorrente e validade de critério preditiva?", options: ["Não há diferença", "Concorrente compara com um padrão-ouro ao mesmo tempo; Preditiva verifica a capacidade do teste de prever um desempenho ou resultado futuro", "Concorrente é para testes de força; Preditiva é para testes de resistência", "Concorrente usa normas; Preditiva usa critérios"], answer: "Concorrente compara com um padrão-ouro ao mesmo tempo; Preditiva verifica a capacidade do teste de prever um desempenho ou resultado futuro" },
+                { question: "A 'objetividade' de um teste também pode ser chamada de:", options: ["Validade interna", "Fidedignidade interavaliadores", "Consistência externa", "Validade de construto"], answer: "Fidedignidade interavaliadores" },
+                { question: "A equação de Siri e a de Brozek são comumente utilizadas para converter qual variável, obtida por métodos como a pesagem hidrostática, em percentual de gordura?", options: ["Massa corporal total", "Densidade corporal", "Volume de água corporal", "Somatotipo"], answer: "Densidade corporal" },
+                { question: "Um pesquisador quer validar um novo aplicativo de celular que mede a frequência cardíaca. Ele compara os resultados do app com os de um eletrocardiograma (ECG) simultaneamente. O ECG, neste caso, funciona como:", options: ["O teste experimental", "A norma de referência", "O método padrão-ouro (critério)", "A medida subjetiva"], answer: "O método padrão-ouro (critério)" },
+                { question: "No contexto da avaliação postural, o uso de um simetrógrafo para identificar desvios e assimetrias é um exemplo de avaliação:", options: ["Quantitativa", "Qualitativa e quantitativa", "Funcional", "Bioquímica"], answer: "Qualitativa e quantitativa" },
+                { question: "Qual é a principal suposição, e potencial fonte de erro, das equações de predição de gordura corporal baseadas em dobras cutâneas?", options: ["Que a gordura subcutânea tem uma relação constante e previsível com a gordura interna (visceral)", "Que todos os indivíduos possuem a mesma densidade óssea", "Que a distribuição de gordura é a mesma para homens e mulheres", "Que a hidratação não afeta a compressibilidade da pele"], answer: "Que a gordura subcutânea tem uma relação constante e previsível com a gordura interna (visceral)" },
+                { question: "O que o Coeficiente de Correlação Intraclasse (ICC) avalia primariamente quando utilizado na análise de um teste?", options: ["A validade de critério", "A fidedignidade e a objetividade", "A normalidade dos dados", "A dificuldade do teste"], answer: "A fidedignidade e a objetividade" },
+                { question: "A absortometria de raios-X de dupla energia (DEXA) é considerada um método padrão-ouro para análise da composição corporal por ser capaz de:", options: ["Medir apenas a gordura subcutânea", "Ser um método de baixo custo e alta portabilidade", "Diferenciar e quantificar três componentes: massa gorda, massa livre de gordura e conteúdo mineral ósseo", "Estimar o VO2 máximo a partir da densidade corporal"], answer: "Diferenciar e quantificar três componentes: massa gorda, massa livre de gordura e conteúdo mineral ósseo" },
+                { question: "A avaliação da flexibilidade através do teste 'sentar e alcançar' é específica para quais grupos musculares e articulações?", options: ["Flexibilidade geral do corpo todo", "Mobilidade dos ombros e coluna torácica", "Flexibilidade da cadeia posterior (isquiotibiais e região lombar)", "Flexibilidade dos flexores do quadril"], answer: "Flexibilidade da cadeia posterior (isquiotibiais e região lombar)" },
+                { question: "Um estudo reporta uma correlação de r = -0.85 entre o percentual de gordura e o desempenho no salto vertical. Como essa correlação deve ser interpretada?", options: ["É uma correlação forte e positiva", "É uma correlação fraca e negativa", "É uma correlação forte e negativa, indicando que quanto maior o % de gordura, menor o desempenho no salto", "Não há correlação entre as variáveis"], answer: "É uma correlação forte e negativa, indicando que quanto maior o % de gordura, menor o desempenho no salto" }
+            ]
+        };
+        
+        const discursiveData = [
+            { question: "Diferencie os conceitos de Medida, Teste e Avaliação no contexto da Educação Física, fornecendo um exemplo prático que ilustre a aplicação dos três conceitos em sequência.", answer: "Medida é o ato de atribuir um valor numérico a uma característica (ex: registrar 12 repetições). Teste é o instrumento ou procedimento usado para obter a medida (ex: o protocolo do teste de 1-RM no supino). Avaliação é o processo de interpretar a medida para emitir um juízo de valor ou tomar uma decisão (ex: concluir que as 12 repetições, comparadas à medida anterior de 10, indicam um ganho de força e que o programa de treino está funcionando). Exemplo sequencial: 1) O teste é a corrida de 12 minutos de Cooper; 2) A medida é a distância percorrida de 2.500 metros; 3) A avaliação é classificar esse resultado como 'Bom' com base em uma tabela de referência e decidir manter a prescrição do treino aeróbico." },
+            { question: "Explique a diferença fundamental entre validade, fidedignidade e objetividade, e por que um teste pode ter alta fidedignidade e objetividade, mas baixa validade.", answer: "Validade é o grau em que um teste mede o que se propõe a medir (ex: um teste de salto vertical mede potência de membros inferiores). Fidedignidade é a consistência ou reprodutibilidade dos resultados de um teste quando aplicado repetidamente sob as mesmas condições. Objetividade é o grau em que o teste é livre do viés do avaliador (dois avaliadores chegam ao mesmo resultado). Um teste pode ser fidedigno e objetivo, mas inválido. Exemplo: usar uma fita métrica (teste) para medir a circunferência da cabeça (medida) para determinar a inteligência (avaliação). A medida seria fidedigna (repetível) e objetiva (diferentes avaliadores encontrariam o mesmo valor), mas o teste seria completamente inválido, pois a circunferência da cabeça não mede inteligência." },
+            { question: "Descreva os três tipos de erros de medida (sistemático, aleatório e grosseiro) e dê um exemplo de cada um em um contexto de avaliação antropométrica.", answer: "Erro Sistemático: É um erro que afeta todas as medidas na mesma direção e magnitude, geralmente devido a um problema no instrumento ou no protocolo. Ex: Uma balança descalibrada que sempre adiciona 0,5 kg ao peso real de todos os avaliados. Erro Aleatório: São flutuações imprevisíveis e inevitáveis nas medidas, causadas por fatores incontroláveis. Ex: Pequenas variações na posição do indivíduo na balança ou flutuações biológicas momentâneas. Erro Grosseiro: É uma falha humana evidente, um descuido ou engano. Ex: O avaliador lê 82 kg na balança, mas, por distração, anota 72 kg na planilha de coleta de dados." },
+            { question: "Compare e contraste a utilização de Normas de Referência e Critérios de Referência em uma avaliação física. Em que situação cada abordagem seria mais apropriada?", answer: "Normas de Referência comparam o resultado de um indivíduo com os resultados de um grupo representativo (população), geralmente usando percentis. É apropriado para classificar um indivíduo em relação a outros da mesma idade, sexo e nível (ex: avaliar o nível de aptidão de uma criança em comparação com a média nacional). Critérios de Referência comparam o resultado de um indivíduo com um padrão predeterminado de excelência ou suficiência, independentemente do desempenho dos outros. É apropriado quando o objetivo é verificar se um nível mínimo de aptidão foi alcançado (ex: um teste de aptidão para policiais ou bombeiros, onde o candidato deve realizar um número mínimo de flexões para ser aprovado)." },
+            { question: "Discuta as vantagens e limitações do uso do IMC, da Relação Cintura-Quadril (RCQ) e das Dobras Cutâneas para avaliar a composição corporal e os riscos à saúde de um cliente.", answer: "IMC: Vantagem - é simples, rápido, barato e bom para estudos populacionais. Limitação - não diferencia massa gorda de massa magra, podendo classificar erroneamente atletas como 'sobrepeso' e idosos com sarcopenia como 'normais'. RCQ: Vantagem - é um bom indicador da distribuição de gordura corporal e do risco cardiovascular (gordura androide vs. ginoide). Limitação - pode ser impreciso em indivíduos com quadril muito estreito ou muito largo e não informa a quantidade total de gordura. Dobras Cutâneas: Vantagem - permite estimar o percentual de gordura, diferenciando os componentes corporais, e monitorar mudanças na gordura subcutânea. Limitação - requer um avaliador treinado (baixa objetividade interavaliadores), é mais invasivo e a precisão depende da equação utilizada." },
+            { question: "Um atleta de basquete busca melhorar seu desempenho no salto vertical. Descreva um protocolo de avaliação completo para monitorar seu progresso, incluindo testes para diferentes componentes da aptidão física que são relevantes para o seu objetivo.", answer: "Um protocolo completo deveria incluir: 1) Medidas Antropométricas: Massa corporal e estatura para monitorar o peso geral, e perimetria da coxa para verificar hipertrofia localizada. 2) Avaliação da Potência: Teste de Salto Vertical (com ou sem contramovimento) como medida principal e direta do objetivo. 3) Avaliação da Força Máxima: Teste de 1-RM no agachamento, pois a força máxima é a base para a potência. 4) Avaliação da Flexibilidade: Teste de sentar e alcançar para verificar a flexibilidade da cadeia posterior, importante para a mecânica do agachamento e do salto. 5) Avaliação da Composição Corporal: Dobras cutâneas para monitorar se o ganho de peso é de massa magra, o que é desejável." },
+            { question: "Explique o que é a 'padronização' de um teste e por que ela é fundamental para garantir a fidedignidade e a objetividade dos resultados. Dê exemplos de procedimentos de padronização em um teste de flexão de braços.", answer: "Padronização é o processo de estabelecer e seguir um protocolo rigoroso para a aplicação de um teste, garantindo que ele seja realizado da mesma maneira todas as vezes e para todos os indivíduos. É fundamental porque minimiza a influência de variáveis externas e do avaliador, o que aumenta a fidedignidade (consistência dos resultados) e a objetividade (concordância entre avaliadores). Em um teste de flexão de braços, exemplos de padronização incluem: 1) Definir a posição exata das mãos (ex: na linha dos ombros); 2) Estabelecer a amplitude do movimento (ex: o peito deve tocar um objeto de 5 cm no chão); 3) Determinar o ritmo ou cadência das repetições (ex: usando um metrônomo); 4) Definir os critérios para invalidar uma repetição (ex: não estender completamente os cotovelos)." },
+            { question: "Um cliente obteve os seguintes resultados em sua avaliação: IMC = 33 kg/m²; Circunferência da Cintura = 108 cm; % de Gordura (dobras cutâneas) = 35%. Como você, profissional de Educação Física, integraria e interpretaria esses três dados para comunicar o estado de saúde do cliente e definir as prioridades do treinamento?", answer: "Eu integraria os dados da seguinte forma: o IMC de 33 kg/m² classifica o cliente como obeso (Grau I), o que já é um sinal de alerta. A circunferência da cintura de 108 cm está bem acima do ponto de corte de risco para homens (>102 cm), indicando um acúmulo perigoso de gordura visceral. O percentual de gordura de 35%, obtido por um método que diferencia os componentes corporais, confirma que o excesso de peso é de fato devido ao acúmulo de gordura, e não de massa muscular. A interpretação conjunta é que o cliente apresenta um alto risco para doenças cardiovasculares e metabólicas. A prioridade máxima do treinamento será a redução da gordura corporal total e, especialmente, da gordura abdominal, combinando exercícios aeróbicos e de força." },
+            { question: "O que é somatotipologia e qual sua utilidade prática na área da Educação Física e do Esporte?", answer: "Somatotipologia é um método de classificação do biotipo corporal baseado em três componentes: endomorfia (predisposição ao acúmulo de gordura), mesomorfia (predisposição ao desenvolvimento muscular) e ectomorfia (predisposição à magreza, com membros longos e pouca gordura/músculo). A utilidade prática está em: 1) Entender as predisposições físicas do indivíduo, o que pode ajudar a individualizar a prescrição de treinos e a definir expectativas realistas; 2) Na seleção de talentos esportivos, identificando biotipos que podem ser mais adequados para certas modalidades (ex: mesomorfos para levantamento de peso, ectomorfos para corrida de longa distância); 3) No acompanhamento do treinamento, verificando como a composição corporal e o físico do atleta se alteram em resposta aos estímulos." },
+            { question: "Descreva o procedimento correto para a aferição de uma dobra cutânea, como a tricipital, destacando pelo menos três cuidados essenciais para minimizar os erros de medida.", answer: "O procedimento correto começa com a localização e marcação do ponto anatômico exato. Para a dobra tricipital, é o ponto médio entre o acrômio e o olécrano, na parte posterior do braço. 1) Cuidado Essencial: O avaliador deve pinçar a dobra com os dedos polegar e indicador da mão esquerda, destacando a pele e a gordura subcutânea do músculo subjacente. A pinça deve ser firme, mas sem causar dor excessiva. 2) Cuidado Essencial: O adipômetro deve ser aplicado perpendicularmente à dobra, 1 cm abaixo dos dedos do avaliador. A pressão dos dedos deve ser mantida durante toda a medição. 3) Cuidado Essencial: A leitura no adipômetro deve ser feita entre 2 a 4 segundos após a aplicação da pressão, para padronizar o efeito de compressão da gordura. Recomenda-se realizar 2 ou 3 medidas no mesmo local de forma rotativa e usar a média ou a mediana para maior fidedignidade." }
+        ];
+        
+        const hangmanData = {
+            conceitos: {
+                title: "Conceitos Fundamentais",
+                words: [
+                    { word: "MEDIDA", clue: "Ato de atribuir um valor numérico a uma grandeza." },
+                    { word: "TESTE", clue: "Instrumento ou procedimento usado para obter um dado." },
+                    { word: "AVALIACAO", clue: "Processo de interpretar um dado para tomar uma decisão." },
+                    { word: "VALIDADE", clue: "Qualidade do teste que mede o que se propõe a medir." },
+                    { word: "OBJETIVIDADE", clue: "Qualidade do teste livre do viés do avaliador." },
+                    { word: "FIDEDIGNIDADE", clue: "Consistência ou reprodutibilidade de um teste." },
+                    { word: "CRITERIO", clue: "Padrão de desempenho predeterminado para aprovação." },
+                    { word: "NORMA", clue: "Tabela que compara resultados com uma população." },
+                    { word: "PADRONIZACAO", clue: "Garantir que o teste seja aplicado da mesma forma para todos." },
+                    { word: "SISTEMATICO", clue: "Tipo de erro que afeta todas as medidas na mesma direção." },
+                    { word: "ALEATORIO", clue: "Tipo de erro causado por flutuações imprevisíveis." },
+                    { word: "GROSSEIRO", clue: "Tipo de erro causado por um descuido ou engano humano." }
+                ]
+            },
+            antropometria: {
+                title: "Antropometria",
+                words: [
+                    { word: "ADIPOMETRO", clue: "Instrumento para medir dobras cutâneas." },
+                    { word: "ESTADIOMETRO", clue: "Instrumento para medir a estatura." },
+                    { word: "IMC", clue: "Índice que relaciona massa corporal e estatura ao quadrado." },
+                    { word: "RCQ", clue: "Relação entre as circunferências da cintura e do quadril." },
+                    { word: "PERIMETRIA", clue: "Medida de circunferência de um segmento corporal." },
+                    { word: "DOBRACUTANEA", clue: "Medida da espessura da pele e gordura subcutânea." },
+                    { word: "BIOIMPEDANCIA", clue: "Método que usa corrente elétrica para avaliar a composição corporal." },
+                    { word: "SOMATOTIPO", clue: "Classificação do biotipo corporal (endo, meso, ecto)." },
+                    { word: "DEXA", clue: "Método padrão-ouro que usa raios-X para avaliar a composição corporal." },
+                    { word: "SUBESCAPULAR", clue: "Nome de uma importante dobra cutânea localizada nas costas." },
+                    { word: "TRICIPITAL", clue: "Nome da dobra cutânea medida na parte posterior do braço." },
+                    { word: "CINTURA", clue: "Perimetria que é um forte indicador de risco cardiovascular." }
+                ]
+            },
+            aptidao_fisica: {
+                title: "Testes de Aptidão Física",
+                words: [
+                    { word: "FLEXIBILIDADE", clue: "Capacidade de realizar movimentos em grandes amplitudes articulares." },
+                    { word: "FORCA", clue: "Capacidade de vencer uma resistência por meio da contração muscular." },
+                    { word: "RESISTENCIA", clue: "Capacidade de manter um esforço por um período prolongado." },
+                    { word: "AGILIDADE", clue: "Capacidade de mudar de direção rapidamente." },
+                    { word: "POTENCIA", clue: "Relação entre força e velocidade (Força x Velocidade)." },
+                    { word: "VO2MAXIMO", clue: "Capacidade máxima do corpo de captar, transportar e utilizar oxigênio." },
+                    { word: "COOPER", clue: "Famoso teste de campo de 12 minutos para estimar a aptidão aeróbica." },
+                    { word: "1RM", clue: "Teste para avaliar a força máxima em uma única repetição." },
+                    { word: "SHUTTLERUN", clue: "Teste de 'vai e vem' comumente usado para medir agilidade." },
+                    { word: "SENTAREALCANCAR", clue: "Teste clássico para avaliar a flexibilidade da cadeia posterior." },
+                    { word: "SALTOVERTICAL", clue: "Teste comum para medir a potência de membros inferiores." },
+                    { word: "ABDOMINAL", clue: "Teste usado para avaliar a resistência muscular localizada no core." }
+                ]
+            }
+        };
+
+        const didacticFramesData = [
+            {
+                title: 'Medida vs. Teste vs. Avaliação',
+                content: `
+                    <table class="w-full text-sm text-left text-gray-500">
+                        <thead class="text-xs text-gray-700 uppercase">
+                            <tr><th scope="col" class="px-6 py-3">Conceito</th><th scope="col" class="px-6 py-3">Definição</th><th scope="col" class="px-6 py-3">Exemplo Prático</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white border-b"><td class="px-6 py-4 font-medium">Medida</td><td class="px-6 py-4">Ato de coletar um dado quantitativo. É o número.</td><td class="px-6 py-4">"92 cm"</td></tr>
+                            <tr class="bg-white border-b"><td class="px-6 py-4 font-medium">Teste</td><td class="px-6 py-4">Instrumento ou procedimento para obter a medida.</td><td class="px-6 py-4">Usar uma fita métrica para aferir a cintura.</td></tr>
+                            <tr class="bg-white border-b"><td class="px-6 py-4 font-medium">Avaliação</td><td class="px-6 py-4">Processo de interpretar a medida para emitir um parecer.</td><td class="px-6 py-4">Classificar "92 cm" como risco cardiovascular aumentado.</td></tr>
+                        </tbody>
+                    </table>
+                `
+            },
+             {
+                title: 'Critérios de Qualidade de um Teste',
+                content: `
+                    <table class="w-full text-sm text-left text-gray-500">
+                        <thead class="text-xs text-gray-700 uppercase">
+                            <tr><th scope="col" class="px-6 py-3">Critério</th><th scope="col" class="px-6 py-3">Pergunta-Chave</th><th scope="col" class="px-6 py-3">Exemplo de Falha</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white border-b"><td class="px-6 py-4 font-medium">Validade</td><td class="px-6 py-4">O teste mede o que ele diz que mede?</td><td class="px-6 py-4">Usar um teste de sentar e alcançar para medir força.</td></tr>
+                            <tr class="bg-white border-b"><td class="px-6 py-4 font-medium">Fidedignidade</td><td class="px-6 py-4">Os resultados são consistentes e reprodutíveis?</td><td class="px-6 py-4">O mesmo atleta obtém 30cm e 45cm no mesmo teste em dias seguidos.</td></tr>
+                            <tr class="bg-white border-b"><td class="px-6 py-4 font-medium">Objetividade</td><td class="px-6 py-4">Diferentes avaliadores chegam ao mesmo resultado?</td><td class="px-6 py-4">Avaliador A mede 15mm e Avaliador B mede 25mm na mesma dobra cutânea.</td></tr>
+                        </tbody>
+                    </table>
+                `
+            },
+            {
+                title: 'Tipos de Erros de Medida',
+                content: `
+                    <table class="w-full text-sm text-left text-gray-500">
+                        <thead class="text-xs text-gray-700 uppercase">
+                            <tr><th scope="col" class="px-6 py-3">Tipo de Erro</th><th scope="col" class="px-6 py-3">Característica</th><th scope="col" class="px-6 py-3">Exemplo</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white border-b"><td class="px-6 py-4 font-medium">Sistemático</td><td class="px-6 py-4">Previsível, afeta todas as medidas na mesma direção.</td><td class="px-6 py-4">Balança descalibrada que sempre adiciona 1 kg.</td></tr>
+                            <tr class="bg-white border-b"><td class="px-6 py-4 font-medium">Aleatório</td><td class="px-6 py-4">Imprevisível, flutuações inevitáveis.</td><td class="px-6 py-4">Pequenas variações na postura do avaliado ao medir a estatura.</td></tr>
+                            <tr class="bg-white border-b"><td class="px-6 py-4 font-medium">Grosseiro</td><td class="px-6 py-4">Falha humana, engano, descuido.</td><td class="px-6 py-4">Anotar "180 cm" quando a medida correta foi "170 cm".</td></tr>
+                        </tbody>
+                    </table>
+                `
+            },
+            {
+                title: 'Norma vs. Critério de Referência',
+                content: `
+                    <table class="w-full text-sm text-left text-gray-500">
+                        <thead class="text-xs text-gray-700 uppercase">
+                            <tr><th scope="col" class="px-6 py-3">Abordagem</th><th scope="col" class="px-6 py-3">Base de Comparação</th><th scope="col" class="px-6 py-3">Uso Principal</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white border-b"><td class="px-6 py-4 font-medium">Norma de Referência</td><td class="px-6 py-4">Compara o indivíduo com um grupo (população).</td><td class="px-6 py-4">Classificar o desempenho em percentis (ex: "acima da média").</td></tr>
+                            <tr class="bg-white border-b"><td class="px-6 py-4 font-medium">Critério de Referência</td><td class="px-6 py-4">Compara o indivíduo com um padrão fixo.</td><td class="px-6 py-4">Verificar se um nível mínimo foi atingido (ex: "aprovado/reprovado").</td></tr>
+                        </tbody>
+                    </table>
+                `
+            },
+            {
+                title: 'Principais Indicadores Antropométricos',
+                content: `
+                     <table class="w-full text-sm text-left text-gray-500">
+                        <thead class="text-xs text-gray-700 uppercase">
+                            <tr>
+                                <th scope="col" class="px-6 py-3">Indicador</th>
+                                <th scope="col" class="px-6 py-3">O que Mede</th>
+                                <th scope="col" class="px-6 py-3">Vantagem / Limitação</th>
+                                <th scope="col" class="px-6 py-3">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white border-b">
+                                <td class="px-6 py-4 font-medium">IMC</td>
+                                <td class="px-6 py-4">Relação massa/estatura²</td>
+                                <td class="px-6 py-4"><strong>V:</strong> Simples / <strong>L:</strong> Não diferencia gordura de músculo.</td>
+                                <td class="px-6 py-4"><button class="open-modal-btn bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded-full" data-indicator="imc">Ver Valores</button></td>
+                            </tr>
+                            <tr class="bg-white border-b">
+                                <td class="px-6 py-4 font-medium">RCQ / CC</td>
+                                <td class="px-6 py-4">Distribuição de gordura corporal</td>
+                                <td class="px-6 py-4"><strong>V:</strong> Bom preditor de risco cardiovascular / <strong>L:</strong> Não mede gordura total.</td>
+                                <td class="px-6 py-4"><button class="open-modal-btn bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded-full" data-indicator="rcq_cc">Ver Valores</button></td>
+                            </tr>
+                            <tr class="bg-white border-b">
+                                <td class="px-6 py-4 font-medium">Perimetrias</td>
+                                <td class="px-6 py-4">Circunferência de segmentos</td>
+                                <td class="px-6 py-4"><strong>V:</strong> Ótimo para monitorar hipertrofia localizada / <strong>L:</strong> Não diferencia gordura de músculo.</td>
+                                <td class="px-6 py-4 text-slate-400">N/A</td>
+                            </tr>
+                            <tr class="bg-white border-b">
+                                <td class="px-6 py-4 font-medium">Dobras Cutâneas</td>
+                                <td class="px-6 py-4">Gordura subcutânea</td>
+                                <td class="px-6 py-4"><strong>V:</strong> Estima % de gordura / <strong>L:</strong> Requer avaliador treinado.</td>
+                                <td class="px-6 py-4"><button class="open-modal-btn bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded-full" data-indicator="bf">Ver Valores</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                `
+            }
+        ];
+        
+        const mindMapData = [
+            {
+                title: "Processo de Avaliação Física",
+                nodes: [
+                    { topic: "Etapas", details: ["- 1. Medida (Coleta do dado numérico)", "- 2. Teste (Uso do instrumento/protocolo)", "- 3. Avaliação (Interpretação e tomada de decisão)"] },
+                    { topic: "Objetivos", details: ["- Diagnóstico inicial", "- Prescrição do treinamento", "- Acompanhamento do progresso", "- Motivação"] },
+                    { topic: "Referências", details: ["- Norma de Referência (Comparação com a população)", "- Critério de Referência (Comparação com um padrão fixo)"] }
+                ]
+            },
+            {
+                title: "Qualidade de um Teste",
+                nodes: [
+                    { topic: "Validade", details: ["- O teste mede o que se propõe a medir?", "- Tipos: Conteúdo, Critério, Construto."] },
+                    { topic: "Fidedignidade", details: ["- Consistência e reprodutibilidade dos resultados.", "- Associada ao Erro Padrão da Medida (EPM)."] },
+                    { topic: "Objetividade", details: ["- Grau de isenção da subjetividade do avaliador.", "- Também chamada de fidedignidade interavaliadores."] },
+                    { topic: "Padronização", details: ["- Garantia de que o protocolo seja o mesmo para todos.", "- Fundamental para a fidedignidade e objetividade."] }
+                ]
+            },
+             {
+                title: "Indicadores Antropométricos",
+                nodes: [
+                    { topic: "Massa Corporal e Estatura", details: ["- Medidas básicas.", "- Usadas para o cálculo do IMC."] },
+                    { topic: "IMC", details: ["- Relação Massa/Estatura².", "- Limitação: não diferencia massa gorda de magra."] },
+                    { topic: "Perimetrias e RCQ", details: ["- Perimetrias: monitoram hipertrofia/atrofia localizada.", "- RCQ (Cintura/Quadril): avalia distribuição de gordura e risco cardiovascular."] },
+                    { topic: "Dobras Cutâneas", details: ["- Medem gordura subcutânea.", "- Usadas em equações para estimar o % de gordura corporal."] }
+                ]
+            }
+        ];
+
+        const keyTopicsData = [
+            "Diferença entre Medida, Teste e Avaliação.",
+            "Critérios de qualidade de um teste: Validade, Fidedignidade e Objetividade.",
+            "Tipos de erros de medida: Sistemático, Aleatório e Grosseiro.",
+            "Diferença entre avaliação por Norma e por Critério.",
+            "Conceito e importância da Padronização de protocolos.",
+            "Antropometria: Massa Corporal, Estatura, Perimetrias, Diâmetros e Dobras Cutâneas.",
+            "Interpretação do IMC e suas limitações (foco na classificação).",
+            "Interpretação da RCQ e sua relação com a saúde (foco nos pontos de corte).",
+            "Uso do adipômetro e o conceito de estimativa do percentual de gordura.",
+            "Principais testes para cada componente da aptidão física.",
+            "Métodos de avaliação da composição corporal (Bioimpedância, DEXA, etc.).",
+            "<strong>Foco para a Prova:</strong> A avaliação não exigirá cálculos. O mais importante é entender o <strong>contexto</strong>, saber interpretar os <strong>valores de referência</strong> (classificações) e como comunicar os resultados ao cliente."
+        ];
+        
+        const referenceValuesData = {
+            imc: {
+                title: 'Valores de Referência - IMC (OMS)',
+                content: `
+                    <table class="w-full text-left">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th class="px-4 py-2">Classificação</th><th class="px-4 py-2">IMC (kg/m²)</th></tr></thead>
+                        <tbody>
+                            <tr class="border-b"><td class="px-4 py-2">Abaixo do Peso</td><td class="px-4 py-2">&lt; 18,5</td></tr>
+                            <tr class="border-b"><td class="px-4 py-2">Peso Normal</td><td class="px-4 py-2">18,5 - 24,9</td></tr>
+                            <tr class="border-b"><td class="px-4 py-2">Sobrepeso</td><td class="px-4 py-2">25,0 - 29,9</td></tr>
+                            <tr class="border-b"><td class="px-4 py-2">Obesidade Grau I</td><td class="px-4 py-2">30,0 - 34,9</td></tr>
+                            <tr class="border-b"><td class="px-4 py-2">Obesidade Grau II</td><td class="px-4 py-2">35,0 - 39,9</td></tr>
+                            <tr><td class="px-4 py-2">Obesidade Grau III</td><td class="px-4 py-2">&ge; 40,0</td></tr>
+                        </tbody>
+                    </table>`
+            },
+            rcq_cc: {
+                title: 'Valores de Risco - RCQ e Circunferência da Cintura',
+                content: `
+                    <h4 class="font-bold mt-4 mb-2">Relação Cintura-Quadril (RCQ)</h4>
+                    <table class="w-full text-left">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th class="px-4 py-2">Sexo</th><th class="px-4 py-2">Risco Aumentado</th><th class="px-4 py-2">Risco Muito Aumentado</th></tr></thead>
+                        <tbody>
+                            <tr class="border-b"><td class="px-4 py-2">Homens</td><td class="px-4 py-2">&ge; 0,95</td><td class="px-4 py-2">&ge; 1,0</td></tr>
+                            <tr><td class="px-4 py-2">Mulheres</td><td class="px-4 py-2">&ge; 0,80</td><td class="px-4 py-2">&ge; 0,85</td></tr>
+                        </tbody>
+                    </table>
+                    <h4 class="font-bold mt-6 mb-2">Circunferência da Cintura (CC)</h4>
+                     <table class="w-full text-left">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th class="px-4 py-2">Sexo</th><th class="px-4 py-2">Risco Aumentado</th><th class="px-4 py-2">Risco Muito Aumentado</th></tr></thead>
+                        <tbody>
+                            <tr class="border-b"><td class="px-4 py-2">Homens</td><td class="px-4 py-2">&ge; 94 cm</td><td class="px-4 py-2">&ge; 102 cm</td></tr>
+                            <tr><td class="px-4 py-2">Mulheres</td><td class="px-4 py-2">&ge; 80 cm</td><td class="px-4 py-2">&ge; 88 cm</td></tr>
+                        </tbody>
+                    </table>`
+            },
+            bf: {
+                title: 'Valores de Referência - Percentual de Gordura (%)',
+                content: `
+                    <p class="mb-4 text-xs">Valores de referência gerais (podem variar com a idade e o protocolo).</p>
+                    <h4 class="font-bold mt-4 mb-2">Homens</h4>
+                    <table class="w-full text-left">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th class="px-4 py-2">Classificação</th><th class="px-4 py-2">% Gordura</th></tr></thead>
+                        <tbody>
+                            <tr class="border-b"><td class="px-4 py-2">Atletas</td><td class="px-4 py-2">6 - 13%</td></tr>
+                            <tr class="border-b"><td class="px-4 py-2">Bom</td><td class="px-4 py-2">14 - 17%</td></tr>
+                            <tr class="border-b"><td class="px-4 py-2">Normal</td><td class="px-4 py-2">18 - 24%</td></tr>
+                            <tr class="border-b"><td class="px-4 py-2">Elevado</td><td class="px-4 py-2">25 - 37%</td></tr>
+                            <tr><td class="px-4 py-2">Obeso</td><td class="px-4 py-2">&gt; 38%</td></tr>
+                        </tbody>
+                    </table>
+                     <h4 class="font-bold mt-6 mb-2">Mulheres</h4>
+                    <table class="w-full text-left">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th class="px-4 py-2">Classificação</th><th class="px-4 py-2">% Gordura</th></tr></thead>
+                        <tbody>
+                            <tr class="border-b"><td class="px-4 py-2">Atletas</td><td class="px-4 py-2">14 - 20%</td></tr>
+                            <tr class="border-b"><td class="px-4 py-2">Bom</td><td class="px-4 py-2">21 - 24%</td></tr>
+                            <tr class="border-b"><td class="px-4 py-2">Normal</td><td class="px-4 py-2">25 - 31%</td></tr>
+                            <tr class="border-b"><td class="px-4 py-2">Elevado</td><td class="px-4 py-2">32 - 41%</td></tr>
+                            <tr><td class="px-4 py-2">Obeso</td><td class="px-4 py-2">&gt; 42%</td></tr>
+                        </tbody>
+                    </table>`
+            }
+        };
+
+
+        // =======================================================================
+        // LÓGICA DA PLATAFORMA (NÃO MODIFICAR)
+        // =======================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            document.title = `Plataforma de Estudos - ${disciplinaNome}`;
+            document.getElementById('main-title').textContent = disciplinaNome;
+            document.getElementById('main-subtitle').textContent = `Uma ferramenta de revisão completa e aprofundada.`;
+
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            document.querySelector('nav').addEventListener('click', (event) => {
+                const clickedTab = event.target.closest('.tab-btn');
+                if (!clickedTab) return;
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                clickedTab.classList.add('active');
+                tabContents.forEach(content => content.classList.toggle('active', content.id === clickedTab.dataset.tab));
+            });
+
+            function generateQuiz() {
+                const container = document.getElementById('quiz');
+                let quizHTML = `<div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg">`;
+                const levels = { facil: 'Fácil', medio: 'Médio', moderado: 'Moderado', dificil: 'Extremamente Difícil' };
+                
+                for (const level in levels) {
+                    quizHTML += `
+                        <div class="mb-8 p-4 rounded-lg border-l-4 level-${level}">
+                            <h2 class="text-2xl font-bold mb-4 text-slate-800">${levels[level]}</h2>
+                            <div id="quiz-container-${level}">
+                                ${quizData[level].map((item, index) => {
+                                    const optionsHTML = item.options.map(option => `<label class="block border border-slate-200 rounded-lg p-4 my-2 hover:bg-slate-50 cursor-pointer"><input type="radio" name="question-${level}-${index}" value="${option}" class="mr-3 accent-blue-600"><span>${option}</span></label>`).join('');
+                                    return `<div class="mb-6"><p class="text-lg font-semibold mb-3">${index + 1}. ${item.question}</p><div>${optionsHTML}</div><div id="feedback-${level}-${index}" class="mt-2 text-sm"></div></div>`;
+                                }).join('')}
+                            </div>
+                        </div>`;
+                }
+
+                quizHTML += `
+                    <div id="results-container" class="hidden mt-6 text-center"></div>
+                    <div class="mt-8 flex flex-col sm:flex-row justify-center items-center gap-4">
+                        <button id="submit-btn" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-md">Verificar Respostas</button>
+                        <button id="reset-btn" class="hidden w-full sm:w-auto bg-slate-500 hover:bg-slate-600 text-white font-bold py-3 px-8 rounded-lg">Tentar Novamente</button>
+                    </div></div>`;
+                container.innerHTML = quizHTML;
+                
+                document.getElementById('submit-btn').addEventListener('click', submitQuiz);
+                document.getElementById('reset-btn').addEventListener('click', generateQuiz);
+            }
+
+            function submitQuiz() {
+                let totalScore = 0;
+                let totalQuestions = 0;
+                for (const level in quizData) {
+                    quizData[level].forEach((item, index) => {
+                        totalQuestions++;
+                        const feedbackEl = document.getElementById(`feedback-${level}-${index}`);
+                        const selectedOption = document.querySelector(`input[name="question-${level}-${index}"]:checked`);
+                        if (selectedOption) {
+                            if (selectedOption.value === item.answer) {
+                                totalScore++;
+                                feedbackEl.innerHTML = `<p class="font-semibold text-green-700">✔️ Correto!</p>`;
+                            } else {
+                                feedbackEl.innerHTML = `<p class="font-semibold text-red-700">❌ Incorreto. A resposta correta é: "${item.answer}"</p>`;
+                            }
+                        } else {
+                            feedbackEl.innerHTML = `<p class="font-semibold text-yellow-700">⚠️ Não respondida. A resposta correta é: "${item.answer}"</p>`;
+                        }
+                        document.querySelectorAll(`input[name="question-${level}-${index}"]`).forEach(input => input.disabled = true);
+                    });
+                }
+                const resultsContainer = document.getElementById('results-container');
+                resultsContainer.innerHTML = `<h2 class="text-2xl font-bold">Seu resultado final:</h2><p class="text-4xl font-bold my-3 ${totalScore / totalQuestions >= 0.7 ? 'text-green-600' : 'text-red-600'}">${totalScore} de ${totalQuestions}</p>`;
+                resultsContainer.classList.remove('hidden'); 
+                document.getElementById('submit-btn').classList.add('hidden');
+                document.getElementById('reset-btn').classList.remove('hidden');
+            }
+            
+            function generateDiscursive() {
+                const container = document.getElementById('discursive');
+                container.innerHTML = `<div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg space-y-6">
+                    <h2 class="text-2xl font-bold text-blue-600">Questões para Reflexão e Aprofundamento</h2>
+                    ${discursiveData.map((item, index) => `
+                        <div class="border-t pt-4">
+                            <p class="text-lg font-semibold mb-2">${index + 1}. ${item.question}</p>
+                            <textarea class="w-full p-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500" rows="4" placeholder="Escreva sua resposta aqui..."></textarea>
+                            <button class="toggle-answer-btn mt-2 text-sm text-blue-600 hover:underline">Ver Padrão de Resposta</button>
+                            <div class="discursive-answer p-4 mt-2 rounded-md">
+                                <p>${item.answer}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>`;
+
+                container.querySelectorAll('.toggle-answer-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const answerDiv = btn.nextElementSibling;
+                        if (answerDiv.style.maxHeight && answerDiv.style.maxHeight !== '0px') {
+                            answerDiv.style.maxHeight = '0px';
+                            btn.textContent = 'Ver Padrão de Resposta';
+                        } else {
+                            answerDiv.style.maxHeight = answerDiv.scrollHeight + 'px';
+                            btn.textContent = 'Ocultar Resposta';
+                        }
+                    });
+                });
+            }
+
+            function generateHangman() {
+                 const container = document.getElementById('hangman');
+                 container.innerHTML = `
+                    <div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+                        <h2 class="text-2xl font-bold mb-2 text-blue-600 text-center">Forca da Disciplina</h2>
+                        <p class="text-center text-slate-600 mb-4">Primeiro, escolha um tema. Depois, selecione uma dica para começar a jogar.</p>
+                        <div class="text-center mb-6">
+                            <label for="theme-select-gen" class="font-semibold mr-2">Tema:</label>
+                            <select id="theme-select-gen" class="p-2 rounded border-gray-300 shadow-sm">
+                                ${Object.keys(hangmanData).map(key => `<option value="${key}">${hangmanData[key].title}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div id="hangman-selection-panel">
+                            <h3 class="font-semibold text-lg text-center mb-3">Escolha uma dica para adivinhar a palavra:</h3>
+                            <div id="question-list" class="max-w-2xl mx-auto"></div>
+                        </div>
+                        <div id="hangman-game-area" class="hidden">
+                            <div class="flex flex-col items-center">
+                                <canvas id="hangman-canvas" width="200" height="250"></canvas>
+                                <p id="hangman-clue" class="text-lg text-center my-2 text-slate-700 font-medium h-12 flex items-center justify-center"></p>
+                                <div id="word-display" class="flex flex-wrap justify-center gap-2 my-4"></div>
+                                <p id="hangman-message" class="text-xl font-semibold my-2 h-8"></p>
+                                <div id="keyboard" class="flex flex-wrap justify-center gap-2 max-w-lg"></div>
+                                <button id="back-to-selection-btn" class="mt-6 bg-slate-500 hover:bg-slate-600 text-white font-bold py-2 px-6 rounded-lg">Escolher Outra Palavra</button>
+                            </div>
+                        </div>
+                    </div>`;
+
+                const hangmanSelectionPanel = document.getElementById('hangman-selection-panel');
+                const hangmanGameArea = document.getElementById('hangman-game-area');
+                const questionListDiv = document.getElementById('question-list');
+                const hangmanCanvas = document.getElementById('hangman-canvas');
+                const ctx = hangmanCanvas.getContext('2d');
+                const wordDisplay = document.getElementById('word-display');
+                const keyboardDiv = document.getElementById('keyboard');
+                const messageEl = document.getElementById('hangman-message');
+                const backToSelectionBtn = document.getElementById('back-to-selection-btn');
+                const themeSelect = document.getElementById('theme-select-gen');
+                const clueEl = document.getElementById('hangman-clue');
+                let selectedWord, guessedLetters, wrongGuesses;
+
+                function displayQuestionPanel(theme) {
+                    hangmanGameArea.classList.add('hidden');
+                    hangmanSelectionPanel.classList.remove('hidden');
+                    const wordsForTheme = hangmanData[theme].words;
+                    questionListDiv.innerHTML = wordsForTheme.map((entry, index) => `<button class="question-panel-btn" data-index="${index}">${index + 1}. ${entry.clue}</button>`).join('');
+                }
+
+                function handleQuestionSelection(e) {
+                    const button = e.target.closest('.question-panel-btn');
+                    if (!button) return;
+                    const theme = themeSelect.value;
+                    const wordIndex = parseInt(button.dataset.index, 10);
+                    startSpecificGame(theme, wordIndex);
+                }
+
+                function startSpecificGame(theme, index) {
+                    hangmanSelectionPanel.classList.add('hidden');
+                    hangmanGameArea.classList.remove('hidden');
+                    const entry = hangmanData[theme].words[index];
+                    selectedWord = entry.word;
+                    clueEl.textContent = `Dica: ${entry.clue}`;
+                    guessedLetters = new Set();
+                    wrongGuesses = 0;
+                    messageEl.textContent = '';
+                    drawHangman();
+                    setupWordDisplay();
+                    setupKeyboard();
+                }
+
+                function drawHangman() {
+                    ctx.clearRect(0, 0, hangmanCanvas.width, hangmanCanvas.height);
+                    ctx.strokeStyle = '#374151'; ctx.lineWidth = 3; ctx.beginPath();
+                    ctx.moveTo(10, 230); ctx.lineTo(190, 230); ctx.stroke();
+                    if (wrongGuesses > 0) { ctx.moveTo(50, 230); ctx.lineTo(50, 20); ctx.stroke(); }
+                    if (wrongGuesses > 1) { ctx.lineTo(130, 20); ctx.stroke(); }
+                    if (wrongGuesses > 2) { ctx.lineTo(130, 50); ctx.stroke(); }
+                    if (wrongGuesses > 3) { ctx.moveTo(145, 65); ctx.arc(130, 65, 15, 0, Math.PI * 2); ctx.stroke(); }
+                    if (wrongGuesses > 4) { ctx.moveTo(130, 80); ctx.lineTo(130, 150); ctx.stroke(); }
+                    if (wrongGuesses > 5) { ctx.moveTo(130, 100); ctx.lineTo(100, 130); ctx.stroke(); }
+                    if (wrongGuesses > 6) { ctx.moveTo(130, 100); ctx.lineTo(160, 130); ctx.stroke(); }
+                    if (wrongGuesses > 7) { ctx.moveTo(130, 150); ctx.lineTo(100, 180); ctx.stroke(); }
+                    if (wrongGuesses > 8) { ctx.moveTo(130, 150); ctx.lineTo(160, 180); ctx.stroke(); }
+                }
+                function setupWordDisplay() { wordDisplay.innerHTML = selectedWord.split('').map(() => `<div class="letter-box flex items-center justify-center font-bold"></div>`).join(''); }
+                function setupKeyboard() {
+                    keyboardDiv.innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(letter => `<button class="keyboard-btn p-2 rounded bg-slate-200 hover:bg-slate-300 font-semibold">${letter}</button>`).join('');
+                    keyboardDiv.addEventListener('click', handleGuess);
+                }
+                function updateWordDisplay() {
+                    const letterBoxes = wordDisplay.children;
+                    selectedWord.split('').forEach((letter, index) => { if (guessedLetters.has(letter)) letterBoxes[index].textContent = letter; });
+                }
+                function checkGameStatus() {
+                    const isWinner = selectedWord.split('').every(letter => guessedLetters.has(letter));
+                    if (isWinner) { messageEl.textContent = 'Você venceu!'; messageEl.style.color = 'green'; disableKeyboard(); }
+                    if (wrongGuesses > 8) { messageEl.textContent = `Você perdeu! A palavra era: ${selectedWord}`; messageEl.style.color = 'red'; disableKeyboard(); }
+                }
+                function disableKeyboard() {
+                    keyboardDiv.removeEventListener('click', handleGuess);
+                    keyboardDiv.querySelectorAll('button').forEach(btn => btn.disabled = true);
+                }
+                function handleGuess(e) {
+                    if (e.target.tagName !== 'BUTTON' || e.target.disabled) return;
+                    const letter = e.target.textContent; e.target.disabled = true;
+                    if (selectedWord.includes(letter)) { guessedLetters.add(letter); updateWordDisplay(); } else { wrongGuesses++; drawHangman(); }
+                    checkGameStatus();
+                }
+                
+                themeSelect.addEventListener('change', (e) => displayQuestionPanel(e.target.value));
+                questionListDiv.addEventListener('click', handleQuestionSelection);
+                backToSelectionBtn.addEventListener('click', () => displayQuestionPanel(themeSelect.value));
+                displayQuestionPanel(themeSelect.value);
+            }
+
+            function generateFrames() {
+                const container = document.getElementById('frames');
+                container.innerHTML = `<div class="space-y-8">
+                    ${didacticFramesData.map(frame => `
+                        <div class="bg-white p-6 rounded-xl shadow-lg didactic-frame">
+                            <h2 class="text-2xl font-bold mb-4 text-blue-600">${frame.title}</h2>
+                            <div class="overflow-x-auto">${frame.content}</div>
+                        </div>
+                    `).join('')}
+                </div>`;
+                
+                // Add modal listeners after generating the frames
+                container.querySelectorAll('.open-modal-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const indicator = btn.dataset.indicator;
+                        const data = referenceValuesData[indicator];
+                        if (data) {
+                            document.getElementById('modal-title').textContent = data.title;
+                            document.getElementById('modal-body').innerHTML = data.content;
+                            
+                            const modalContainer = document.getElementById('modal-container');
+                            const modalContent = document.getElementById('modal-content');
+
+                            modalContainer.classList.remove('hidden');
+                            modalContainer.classList.add('opacity-100');
+                            modalContent.classList.add('scale-100');
+                        }
+                    });
+                });
+            }
+            
+            function setupModal() {
+                const modalContainer = document.getElementById('modal-container');
+                const modalContent = document.getElementById('modal-content');
+                const closeBtn = document.getElementById('modal-close-btn');
+
+                const closeModal = () => {
+                    modalContent.classList.remove('scale-100');
+                    modalContainer.classList.remove('opacity-100');
+                    setTimeout(() => {
+                        modalContainer.classList.add('hidden');
+                    }, 300);
+                };
+
+                closeBtn.addEventListener('click', closeModal);
+                modalContainer.addEventListener('click', (e) => {
+                    if (e.target === modalContainer) {
+                        closeModal();
+                    }
+                });
+            }
+
+            function generateMindMaps() {
+                const container = document.getElementById('mindmaps');
+                container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${mindMapData.map(map => `
+                    <div class="bg-white p-6 rounded-xl shadow-lg">
+                        <h2 class="text-2xl font-bold mb-4 text-blue-600">${map.title}</h2>
+                        <ul>${map.nodes.map(node => `
+                            <li class="mt-2"><div class="interactive-toggle p-2 rounded"><strong>${node.topic}</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="interactive-content pl-4">${node.details.map(detail => `<li><span class="block py-1 text-slate-600">${detail}</span></li>`).join('')}</ul>
+                            </li>`).join('')}
+                        </ul>
+                    </div>`).join('')}</div>`;
+                
+                container.querySelectorAll('.interactive-toggle').forEach(toggle => {
+                    toggle.addEventListener('click', () => {
+                        toggle.classList.toggle('open');
+                    });
+                });
+            }
+
+            function generateKeyTopics() {
+                const container = document.getElementById('topics');
+                container.innerHTML = `
+                <div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+                    <h2 class="text-2xl font-bold text-blue-600 mb-4">Tópicos-Chave da Disciplina</h2>
+                    <p class="mb-6 text-slate-600">Utilize esta lista como um checklist para garantir que você cobriu todos os pontos essenciais para a avaliação.</p>
+                    <ul class="space-y-3">
+                        ${keyTopicsData.map(topic => `
+                            <li class="flex items-start">
+                                <svg class="h-6 w-6 text-green-500 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                <span>${topic}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>`;
+            }
+
+            // INICIALIZAÇÃO
+            generateQuiz();
+            generateDiscursive();
+            generateHangman();
+            // generateCrossword(); // Removido
+            generateFrames();
+            generateMindMaps();
+            generateKeyTopics();
+            setupModal();
+        });
+    </script>
+</body>
+</html>
