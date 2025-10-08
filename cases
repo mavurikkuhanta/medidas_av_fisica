@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resolução e Análise Científica dos Casos Clínicos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            line-height: 1.8;
+            background-color: #f8f9fa;
+            color: #343a40;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        header {
+            text-align: center;
+            border-bottom: 2px solid #005a8d;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+        }
+        h1 {
+            font-family: 'Roboto Slab', serif;
+            color: #005a8d;
+            font-size: 2.5em;
+            margin: 0;
+        }
+        h2 {
+            font-family: 'Roboto Slab', serif;
+            color: #005a8d;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 10px;
+            margin-top: 50px;
+        }
+        h3 {
+            font-family: 'Roboto Slab', serif;
+            color: #17a2b8;
+            margin-top: 30px;
+        }
+        .case-index {
+            list-style-type: none;
+            padding: 0;
+            margin-bottom: 40px;
+        }
+        .case-index li { margin-bottom: 10px; }
+        .case-index a { text-decoration: none; color: #005a8d; font-weight: bold; transition: color 0.3s; }
+        .case-index a:hover { color: #17a2b8; }
+        
+        .references { margin-top: 30px; padding: 15px; background-color: #e9ecef; border-left: 4px solid #17a2b8; font-size: 0.9em; }
+        .references p { margin: 0; font-weight: bold; }
+        .references ul { list-style-type: square; margin-top: 10px; padding-left: 20px; }
+        
+        code { background-color: #e9ecef; padding: 2px 5px; border-radius: 4px; font-family: monospace; }
+        strong { color: #343a40; }
+        
+        details { margin-bottom: 1rem; border: 1px solid #dee2e6; border-radius: 5px; }
+        summary { font-weight: bold; padding: 1rem; cursor: pointer; background-color: #f8f9fa; color: #005a8d; font-family: 'Roboto Slab', serif; list-style: revert; } /* Adicionado list-style para garantir a seta */
+        .details-content { padding: 1rem; }
+
+        .action-btn { display: inline-block; width: auto; padding: 12px 25px; font-size: 1em; font-weight: bold; color: #fff; background-color: #007bff; border: none; border-radius: 5px; cursor: pointer; margin-top: 20px; transition: background-color 0.3s; }
+        .action-btn:hover { background-color: #0069d9; }
+        .print-btn { background-color: #28a745; }
+        .print-btn:hover { background-color: #218838; }
+
+        .modal { position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; }
+        .modal-content { background-color: #fff; margin: auto; padding: 30px; border: 1px solid #888; width: 80%; max-width: 600px; border-radius: 8px; }
+        .modal-content label { font-weight: bold; display: block; margin-bottom: 5px; }
+        .modal-content input, .modal-content textarea { width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .modal-content textarea { min-height: 200px; resize: vertical; }
+
+        .prescriptions-container { margin-top: 20px; }
+        .prescription-card { background-color: #f0f8ff; border: 1px solid #bde0fe; border-left: 5px solid #005a8d; padding: 15px; margin-bottom: 15px; border-radius: 5px; white-space: pre-wrap; }
+        .prescription-card h4 { margin-top: 0; font-family: 'Roboto Slab', serif; color: #005a8d; }
+
+        @media print {
+            body { padding: 0; }
+            header, nav, details summary, .action-btn, .modal { display: none; }
+            .container { box-shadow: none; padding: 0; }
+            details { border: none; }
+            details[open] { page-break-inside: avoid; }
+            .details-content { padding: 0 1rem; }
+            .references { background-color: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .prescription-card { background-color: #f0f8ff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Resolução e Análise Científica dos Casos Clínicos</h1>
+            <p>Um guia de estudo aprofundado com explicações e ferramenta para prescrição de treinos.</p>
+            <button class="action-btn print-btn" onclick="window.print()">Imprimir / Salvar como PDF</button>
+        </header>
+
+        <nav>
+            <h2>Índice dos Casos</h2>
+            <ul class="case-index">
+                 <li><a href="#caso1">Caso 1: João Silva (Cansaço/Sedentarismo)</a></li>
+                 <li><a href="#caso2">Caso 2: Maria Oliveira (Performance na Corrida)</a></li>
+                 <li><a href="#caso3">Caso 3: Carlos Pereira (Saúde do Idoso)</a></li>
+                 <li><a href="#caso4">Caso 4: Ana Souza (Estagnação de Glúteos)</a></li>
+                 <li><a href="#caso5">Caso 5: Bruno Costa (Platô de Emagrecimento)</a></li>
+                 <li><a href="#caso6">Caso 6: Letícia Martins (Dominância de Quadríceps)</a></li>
+                 <li><a href="#caso7">Caso 7: Felipe Barros (Dificuldade em Desenvolver Dorsal)</a></li>
+                 <li><a href="#caso8">Caso 8: Ricardo Lima (Panturrilhas que Não Crescem)</a></li>
+                 <li><a href="#caso9">Caso 9: Carolina Dias (Gordura Abdominal e Estresse)</a></li>
+            </ul>
+        </nav>
+
+        <main>
+            <section id="caso1">
+                <h2>Caso 1: João Silva (Cansaço/Sedentarismo)</h2>
+                <details><summary>Análise do Caso</summary><div class="details-content"><p>João apresenta um quadro clássico de sedentarismo, com acúmulo de gordura central, baixa capacidade funcional (flexibilidade) e queixa de cansaço.</p></div></details>
+                <details><summary>Explicações Científicas</summary><div class="details-content"><h3>Biomecânica</h3><p>A falta de movimento leva a encurtamentos e fraquezas que resultam em uma postura ineficiente, aumentando o gasto energético para atividades simples.</p><h3>Fisiológica</h3><p>O sedentarismo resulta em baixa densidade mitocondrial, significando menor capacidade de produzir energia (ATP) e levando à fadiga precoce. O excesso de gordura está associado a inflamação e resistência à insulina.</p><h3>Bioquímica</h3><p>Um corpo destreinado tem capacidade reduzida de oxidar gorduras. A resistência à insulina dificulta o transporte de glicose para dentro das células (via GLUT-4), contribuindo para a letargia.</p></div></details>
+                <details><summary>Método de Treinamento Adequado</summary><div class="details-content"><p>A linha de raciocínio é <strong>aderência, segurança e eficiência metabólica</strong>.</p><ul><li><strong>Treinamento de Força:</strong> Treino <strong>Full Body</strong>, 2-3x/semana, com foco em exercícios multiarticulares.</li><li><strong>Cardiovascular:</strong> Cardio de <strong>baixa a moderada intensidade contínua</strong>, 30-40 min, para aumentar a densidade mitocondrial.</li><li><strong>Flexibilidade:</strong> <strong>Alongamentos estáticos</strong> ao final das sessões.</li></ul></div></details>
+                <details><summary>Diretrizes Nutricionais</summary><div class="details-content"><p>Foco na <strong>reeducação alimentar</strong>. Recomenda-se um <strong>leve déficit calórico</strong>, com aumento da ingestão de <strong>proteínas</strong> e substituição de carboidratos refinados por complexos.</p></div></details>
+                <div class="references"><p>Referências Sugeridas:</p><ul><li>McArdle, W. D., Katch, F. I., & Katch, V. L. (2015). <em>Exercise Physiology</em>.</li><li>ACSM. (2017). <em>Guidelines for Exercise Testing and Prescription</em>.</li></ul></div>
+                <button class="action-btn" onclick="openPrescriptionModal('caso1')">Elaborar Prescrição de Treino</button>
+                <div class="prescriptions-container" id="prescriptions-container-caso1"><h3>Prescrições Salvas:</h3></div>
+            </section>
+            
+            <section id="caso2">
+                <h2>Caso 2: Maria Oliveira (Performance na Corrida)</h2>
+                <details><summary>Análise do Caso</summary><div class="details-content"><p>Maria já é ativa, mas busca otimizar a performance. A análise deve focar em como pequenas melhorias podem se traduzir em ganhos de desempenho.</p></div></details>
+                <details><summary>Explicações Científicas</summary><div class="details-content"><h3>Biomecânica</h3><p>A performance depende da <strong>economia de corrida</strong>. O aumento da força muscular (core, glúteos) melhora a estabilidade e otimiza a transferência de força.</p><h3>Fisiológica</h3><p>O objetivo é aumentar o <strong>limiar de lactato</strong>. Treino de força e HIIT melhoram esse limiar e aumentam a capacidade de armazenamento de glicogênio.</p><h3>Bioquímica</h3><p>O fortalecimento melhora a capacidade do músculo de usar o lactato como combustível, adiando a fadiga.</p></div></details>
+                <details><summary>Método de Treinamento Adequado</summary><div class="details-content"><p>A linha de raciocínio é a <strong>otimização da performance</strong>.</p><ul><li><strong>Treinamento de Força:</strong> 2x/semana, com ênfase em <strong>força e potência</strong> (cargas altas, 4-8 reps) e pliometria.</li><li><strong>Corrida Periodizada:</strong> Estruturar a semana com <strong>HIIT</strong>, <strong>tempo run</strong>, e <strong>longão</strong>.</li><li><strong>Treino de Core:</strong> Essencial para a estabilidade.</li></ul></div></details>
+                <details><summary>Diretrizes Nutricionais</summary><div class="details-content"><p>A ingestão calórica deve ser de <strong>manutenção ou leve superávit</strong>. A ingestão de <strong>carboidratos</strong> é crucial e deve ser periodizada. A ingestão proteica (1.6-2.2g/kg) é vital para a recuperação.</p></div></details>
+                <div class="references"><p>Referências Sugeridas:</p><ul><li>Daniels, J. (2013). <em>Daniels' Running Formula</em>.</li><li>Powers, S. K., & Howley, E. T. (2017). <em>Exercise Physiology</em>.</li></ul></div>
+                <button class="action-btn" onclick="openPrescriptionModal('caso2')">Elaborar Prescrição de Treino</button>
+                <div class="prescriptions-container" id="prescriptions-container-caso2"><h3>Prescrições Salvas:</h3></div>
+            </section>
+
+            <section id="caso3">
+                <h2>Caso 3: Carlos Pereira (Saúde do Idoso)</h2>
+                <details><summary>Análise do Caso</summary><div class="details-content"><p>O foco de Carlos é funcional: autonomia e prevenção. A análise deve conectar os dados aos riscos e benefícios para um envelhecimento ativo.</p></div></details>
+                <details><summary>Explicações Científicas</summary><div class="details-content"><h3>Biomecânica</h3><p>A baixa flexibilidade e a sarcopenia aumentam o risco de quedas. O treino de força melhora a <strong>potência muscular</strong>, crucial para reagir a desequilíbrios.</p><h3>Fisiológica</h3><p>A <strong>sarcopenia</strong> é a perda de massa e função muscular. O treino de força é a intervenção mais eficaz para mitigá-la.</p><h3>Bioquímica</h3><p>Idosos apresentam "resistência anabólica". Doses maiores de proteína (rica em <strong>leucina</strong>) e o treino de força são necessários para ativar a via <code>mTOR</code>.</p></div></details>
+                <details><summary>Método de Treinamento Adequado</summary><div class="details-content"><p>A linha de raciocínio é a <strong>funcionalidade e a segurança</strong>.</p><ul><li><strong>Treinamento de Força:</strong> 2-3x/semana, focando em exercícios funcionais com ênfase na <strong>potência</strong>.</li><li><strong>Treino de Equilíbrio:</strong> Parte de todas as sessões.</li><li><strong>Cardiovascular:</strong> Atividades de baixo impacto.</li></ul></div></details>
+                <details><summary>Diretrizes Nutricionais</summary><div class="details-content"><p>Foco em combater a sarcopenia. Ingestão de <strong>proteínas</strong> alta e bem distribuída (1.2-1.6g/kg), com ênfase em <strong>leucina</strong>. Suplementação com <strong>creatina</strong> e <strong>vitamina D</strong> pode ser considerada.</p></div></details>
+                <div class="references"><p>Referências Sugeridas:</p><ul><li>ACSM. (2009). Position Stand: Exercise and physical activity for older adults.</li><li>Bauer, J., et al. (2013). Evidence-based recommendations for optimal dietary protein intake in older people.</li></ul></div>
+                <button class="action-btn" onclick="openPrescriptionModal('caso3')">Elaborar Prescrição de Treino</button>
+                <div class="prescriptions-container" id="prescriptions-container-caso3"><h3>Prescrições Salvas:</h3></div>
+            </section>
+            
+            <section id="caso4">
+                <h2>Caso 4: Ana Souza (Estagnação de Glúteos)</h2>
+                <details><summary>Análise do Caso</summary><div class="details-content"><p>Ana é uma aluna avançada que enfrenta um platô de hipertrofia. A solução envolve conceitos aprofundados de treino e nutrição.</p></div></details>
+                <details><summary>Explicações Científicas</summary><div class="details-content"><h3>Biomecânica</h3><p>A estagnação pode ocorrer por falta de variação no estímulo, negligenciando diferentes vetores de força (vertical, horizontal, lateral).</p><h3>Fisiológica</h3><p>Para a hipertrofia contínua, a <strong>sobrecarga progressiva</strong> deve ser aplicada manipulando <strong>tensão mecânica</strong>, <strong>estresse metabólico</strong> e <strong>dano muscular</strong>.</p><h3>Bioquímica</h3><p>Um leve <strong>superávit calórico</strong> pode ser necessário para fornecer energia para a construção muscular via sinalização da via <code>mTOR</code>.</p></div></details>
+                <details><summary>Método de Treinamento Adequado</summary><div class="details-content"><p>A linha de raciocínio é a <strong>quebra de platô</strong>.</p><ul><li><strong>Variação de Estímulos e Vetores:</strong> Incluir exercícios com vetores de força variados.</li><li><strong>Periodização:</strong> Alternar fases de <strong>tensão mecânica</strong> (cargas altas) com fases de <strong>estresse metabólico</strong> (cargas moderadas, técnicas de intensidade).</li><li><strong>Foco na Fase Excêntrica:</strong> Aumentar o tempo sob tensão.</li></ul></div></details>
+                <details><summary>Diretrizes Nutricionais</summary><div class="details-content"><p>Recomenda-se um <strong>leve superávit calórico</strong> (250-500 kcal). Ingestão de proteínas alta (1.8-2.2 g/kg) e carboidratos adequados. O <strong>"timing" de nutrientes</strong> no pós-treino pode otimizar a sinalização anabólica.</p></div></details>
+                <div class="references"><p>Referências Sugeridas:</p><ul><li>Schoenfeld, B. J. (2010). The mechanisms of muscle hypertrophy...</li><li>Contreras, B. (2019). <em>Glute Lab</em>.</li></ul></div>
+                <button class="action-btn" onclick="openPrescriptionModal('caso4')">Elaborar Prescrição de Treino</button>
+                <div class="prescriptions-container" id="prescriptions-container-caso4"><h3>Prescrições Salvas:</h3></div>
+            </section>
+
+            <section id="caso5">
+                <h2>Caso 5: Bruno Costa (Platô de Emagrecimento)</h2>
+                <details><summary>Análise do Caso</summary><div class="details-content"><p>Bruno enfrenta a <strong>adaptação metabólica</strong>. A análise deve ser multifatorial, incluindo hormônios e estilo de vida.</p></div></details>
+                <details><summary>Explicações Científicas</summary><div class="details-content"><h3>Biomecânica</h3><p>Com menos peso, o custo energético para se mover diminui. O corpo também pode reduzir a <strong>NEAT</strong> para conservar energia.</p><h3>Fisiológica</h3><p>Adaptações hormonais ocorrem: <strong>leptina</strong> (saciedade) cai e <strong>grelina</strong> (fome) aumenta. O metabolismo basal pode diminuir (<strong>termogênese adaptativa</strong>).</p><h3>Bioquímica</h3><p>O estresse crônico eleva o <strong>cortisol</strong>, que promove o armazenamento de gordura visceral.</p></div></details>
+                <details><summary>Método de Treinamento Adequado</summary><div class="details-content"><p>A linha de raciocínio é <strong>criar um novo estímulo metabólico e gerenciar o estresse</strong>.</p><ul><li><strong>Introdução do HIIT:</strong> 1-2x/semana para aumentar o EPOC.</li><li><strong>Treino de Força (Hipertrofia):</strong> Crucial para manter o metabolismo basal.</li><li><strong>Aumento da NEAT:</strong> Aconselhar aumento da atividade fora da academia.</li></ul></div></details>
+                <details><summary>Diretrizes Nutricionais</summary><div class="details-content"><p>A estratégia pode incluir <strong>"refeeds" ou quebras de dieta</strong> para regular hormônios como a leptina. Outra abordagem é o <strong>"carb cycling"</strong>. Manter a ingestão proteica alta é inegociável.</p></div></details>
+                <div class="references"><p>Referências Sugeridas:</p><ul><li>Rosenbaum, M., & Leibel, R. L. (2010). Adaptive thermogenesis in humans.</li><li>Tomiyama, A. J. (2019). Stress and obesity.</li></ul></div>
+                <button class="action-btn" onclick="openPrescriptionModal('caso5')">Elaborar Prescrição de Treino</button>
+                <div class="prescriptions-container" id="prescriptions-container-caso5"><h3>Prescrições Salvas:</h3></div>
+            </section>
+
+            <section id="caso6">
+                <h2>Caso 6: Letícia Martins (Dominância de Quadríceps)</h2>
+                <details><summary>Análise do Caso</summary><div class="details-content"><p>Letícia apresenta um desequilíbrio muscular comum. A resolução foca em biomecânica e recrutamento motor.</p></div></details>
+                <details><summary>Explicações Científicas</summary><div class="details-content"><h3>Biomecânica</h3><p>A <strong>dominância de quadríceps</strong> é um padrão de movimento onde a extensão do joelho prevalece sobre a do quadril. O trabalho dos glúteos é maximizado com maior profundidade e leve inclinação do tronco.</p><h3>Fisiológica</h3><p>O objetivo é criar um novo padrão motor através da <strong>ativação neuromuscular</strong>: exercícios de baixa carga para os glúteos antes do treino principal "acordam" a conexão cérebro-músculo.</p><h3>Bioquímica</h3><p>O maior estresse metabólico ocorre no quadríceps, sinalizando para a hipertrofia local, enquanto os glúteos recebem estímulo insuficiente.</p></div></details>
+                <details><summary>Método de Treinamento Adequado</summary><div class="details-content"><p>A linha de raciocínio é a <strong>reeducação neuromuscular</strong>.</p><ul><li><strong>Protocolo de Ativação de Glúteos:</strong> Essencial antes de todo treino de inferiores.</li><li><strong>Ordem dos Exercícios:</strong> Iniciar com um isolador para glúteos (ex: elevação pélvica) para pré-fatigá-los.</li><li><strong>Seleção e Execução:</strong> Priorizar movimentos com maior ação de extensão de quadril (stiff, búlgaro).</li></ul></div></details>
+                <details><summary>Diretrizes Nutricionais</summary><div class="details-content"><p>A nutrição deve suportar a recomposição corporal. Calorias em <strong>nível de manutenção</strong> com alta ingestão de proteínas (1.8-2.2g/kg). A suplementação com <strong>creatina</strong> pode auxiliar na melhora da performance e ganho de massa muscular nos glúteos.</p></div></details>
+                <div class="references"><p>Referências Sugeridas:</p><ul><li>Neumann, D. A. (2016). <em>Kinesiology of the Musculoskeletal System</em>.</li><li>Cook, G. (2010). <em>Movement</em>.</li></ul></div>
+                <button class="action-btn" onclick="openPrescriptionModal('caso6')">Elaborar Prescrição de Treino</button>
+                <div class="prescriptions-container" id="prescriptions-container-caso6"><h3>Prescrições Salvas:</h3></div>
+            </section>
+            
+            <section id="caso7">
+                <h2>Caso 7: Felipe Barros (Dificuldade em Desenvolver Dorsal)</h2>
+                <details><summary>Análise do Caso</summary><div class="details-content"><p>A dificuldade de Felipe é um problema de recrutamento motor e técnica, onde músculos sinergistas (bíceps) dominam o movimento.</p></div></details>
+                <details><summary>Explicações Científicas</summary><div class="details-content"><h3>Biomecânica</h3><p>A técnica correta envolve iniciar o movimento com a <strong>depressão e retração das escápulas</strong>, e pensar em "puxar com os cotovelos", tratando as mãos como "ganchos", para maximizar a ativação da dorsal.</p><h3>Fisiológica</h3><p>A <strong>conexão mente-músculo</strong> corresponde a um aumento do sinal elétrico e do recrutamento de unidades motoras no músculo-alvo. Exige prática intencional.</p><h3>Bioquímica</h3><p>Sem a ativação correta, a dorsal não sofre tensão mecânica e estresse metabólico suficientes para disparar os sinais de hipertrofia.</p></div></details>
+                <details><summary>Método de Treinamento Adequado</summary><div class="details-content"><p>A linha de raciocínio é a <strong>melhora da técnica e da consciência corporal</strong>.</p><ul><li><strong>Foco na Ativação Escapular:</strong> Iniciar o treino com exercícios de mobilidade e ativação para as escápulas.</li><li><strong>Redução da Carga e Foco na Execução:</strong> Reduzir cargas para focar na execução perfeita, com cadência controlada.</li><li><strong>Uso de Variações Unilaterais:</strong> Exercícios como a remada serrote permitem um foco maior na contração.</li></ul></div></details>
+                <details><summary>Diretrizes Nutricionais</summary><div class="details-content"><p>Semelhante ao caso 4, para maximizar a hipertrofia, um <strong>leve superávit calórico</strong> e uma alta ingestão de <strong>proteínas</strong> são recomendados. Garantir a ingestão de carboidratos no pré-treino fornecerá a energia necessária para manter o foco mental e a qualidade da contração muscular durante a sessão.</p></div></details>
+                <div class="references"><p>Referências Sugeridas:</p><ul><li>Calatayud, J., et al. (2016). Importance of mind-muscle connection during progressive resistance training.</li></ul></div>
+                <button class="action-btn" onclick="openPrescriptionModal('caso7')">Elaborar Prescrição de Treino</button>
+                <div class="prescriptions-container" id="prescriptions-container-caso7"><h3>Prescrições Salvas:</h3></div>
+            </section>
+             
+            <section id="caso8">
+                <h2>Caso 8: Ricardo Lima (Panturrilhas que Não Crescem)</h2>
+                <details><summary>Análise do Caso</summary><div class="details-content"><p>Este é um desafio clássico que envolve uma forte componente genética, mas que pode ser abordado com estratégias de treinamento específicas.</p></div></details>
+                <details><summary>Explicações Científicas</summary><div class="details-content"><h3>Biomecânica</h3><p>O complexo é formado pelo <strong>gastrocnêmio</strong> (ativado com joelho estendido) e o <strong>sóleo</strong> (ativado com joelho flexionado). Um treino completo deve incluir ambas as variações.</p><h3>Fisiológica</h3><p>A genética influencia no <strong>ponto de inserção muscular</strong> ("panturrilha alta") e na <strong>composição de fibras</strong> (o sóleo é dominado por fibras tipo I, menos responsivas à hipertrofia).</p><h3>Bioquímica</h3><p>Músculos com alta densidade de fibras tipo I podem ter uma taxa de síntese proteica mais lenta. A <strong>alta frequência</strong> de treino pode ser eficaz para estimular a síntese proteica mais vezes.</p></div></details>
+                <details><summary>Método de Treinamento Adequado</summary><div class="details-content"><p>A linha de raciocínio é <strong>superar a desvantagem genética com volume, frequência e amplitude</strong>.</p><ul><li><strong>Aumento da Frequência Semanal:</strong> Treinar panturrilhas 2 a 4 vezes por semana.</li><li><strong>Trabalho Completo:</strong> Incluir exercícios com pernas estendidas e flexionadas.</li><li><strong>Variação e Amplitude:</strong> Alternar faixas de repetições e focar na <strong>amplitude máxima do movimento</strong>.</li></ul></div></details>
+                <details><summary>Diretrizes Nutricionais</summary><div class="details-content"><p>A abordagem nutricional é similar à de outros casos de hipertrofia: <strong>leve superávit calórico e alta ingestão de proteínas</strong>. Não há uma estratégia nutricional específica para panturrilhas, mas garantir o ambiente anabólico geral é fundamental para dar ao corpo a chance de construir músculo, mesmo em áreas geneticamente desfavorecidas.</p></div></details>
+                <div class="references"><p>Referências Sugeridas:</p><ul><li>Schoenfeld, B. J., et al. (2016). Effects of resistance training frequency on measures of muscle hypertrophy.</li></ul></div>
+                <button class="action-btn" onclick="openPrescriptionModal('caso8')">Elaborar Prescrição de Treino</button>
+                <div class="prescriptions-container" id="prescriptions-container-caso8"><h3>Prescrições Salvas:</h3></div>
+            </section>
+
+            <section id="caso9">
+                 <h2>Caso 9: Carolina Dias (Gordura Abdominal e Estresse)</h2>
+                 <details><summary>Análise do Caso</summary><div class="details-content"><p>O caso de Carolina destaca a conexão crucial entre o sistema endócrino, o estilo de vida e a composição corporal.</p></div></details>
+                 <details><summary>Explicações Científicas</summary><div class="details-content"><h3>Biomecânica</h3><p>É um mito que exercícios localizados queimam gordura localizada. A oxidação de gordura ocorre de forma sistêmica.</p><h3>Fisiológica</h3><p>A região abdominal possui uma maior densidade de <strong>receptores de cortisol</strong>. O estresse crônico leva à liberação contínua de cortisol, que sinaliza para o corpo armazenar gordura preferencialmente nessa região.</p><h3>Bioquímica</h3><p>O <strong>cortisol</strong> aumenta a atividade da enzima <strong>Lipoproteína Lipase (LPL)</strong> na região abdominal, facilitando o armazenamento de gordura.</p></div></details>
+                 <details><summary>Método de Treinamento Adequado</summary><div class="details-content"><p>A linha de raciocínio deve ser uma <strong>abordagem integrada</strong>, onde o treino ajuda a gerenciar o estresse.</p><ul><li><strong>Treinamento de Força:</strong> Treinos que não sejam excessivamente longos ou exaustivos para construir massa muscular e melhorar a sensibilidade à insulina.</li><li><strong>Cardiovascular Inteligente:</strong> Combinação de <strong>cardio de moderada intensidade</strong> (redutor de estresse) com sessões <strong>curtas</strong> de HIIT.</li><li><strong>Práticas de Recuperação:</strong> Encorajar atividades que ativem o sistema nervoso parassimpático (alongamento, yoga, meditação).</li></ul></div></details>
+                <details><summary>Diretrizes Nutricionais</summary><div class="details-content"><p>O foco é na regulação hormonal e na redução da inflamação. Recomenda-se uma dieta rica em <strong>alimentos anti-inflamatórios</strong> (frutas, vegetais, peixes ricos em ômega-3). Controlar o índice glicêmico das refeições ajuda a manter a estabilidade da insulina. Evitar o consumo excessivo de cafeína e álcool, que podem exacerbar a resposta ao estresse. O mais importante é criar um padrão alimentar que não gere mais estresse (dietas muito restritivas podem ser um tiro no pé).</p></div></details>
+                 <div class="references"><p>Referências Sugeridas:</p><ul><li>Epel, E. S., et al. (2000). Stress and body shape...</li><li>Hewagalamulage, S. D., et al. (2016). Stress, cortisol, and obesity...</li></ul></div>
+                <button class="action-btn" onclick="openPrescriptionModal('caso9')">Elaborar Prescrição de Treino</button>
+                <div class="prescriptions-container" id="prescriptions-container-caso9"><h3>Prescrições Salvas:</h3></div>
+             </section>
+        </main>
+    </div>
+
+    <!-- Modal para Prescrição -->
+    <div id="prescription-modal" class="modal">
+        <div class="modal-content">
+            <span onclick="closePrescriptionModal()" style="float:right; cursor:pointer; font-size: 1.5em;">&times;</span>
+            <h2>Elaborar Prescrição</h2>
+            <input type="hidden" id="current-case-id">
+            <div>
+                <label for="student-name">Seu Nome:</label>
+                <input type="text" id="student-name" placeholder="Digite seu nome completo">
+            </div>
+            <div>
+                <label for="prescription-text">Prescrição de Treino:</label>
+                <textarea id="prescription-text" placeholder="Descreva aqui a periodização, os exercícios, séries, repetições, etc."></textarea>
+            </div>
+            <button class="action-btn" onclick="savePrescription()">Salvar Prescrição</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('prescription-modal');
+
+        function openPrescriptionModal(caseId) {
+            document.getElementById('current-case-id').value = caseId;
+            document.getElementById('prescription-text').value = '';
+            document.getElementById('student-name').value = localStorage.getItem('studentName') || '';
+            modal.style.display = 'flex';
+        }
+
+        function closePrescriptionModal() {
+            modal.style.display = 'none';
+        }
+
+        function savePrescription() {
+            const caseId = document.getElementById('current-case-id').value;
+            const studentName = document.getElementById('student-name').value.trim();
+            const prescriptionText = document.getElementById('prescription-text').value.trim();
+
+            if (!studentName || !prescriptionText) {
+                alert('Por favor, preencha seu nome e a prescrição.');
+                return;
+            }
+
+            localStorage.setItem('studentName', studentName);
+
+            const prescriptions = JSON.parse(localStorage.getItem('alunoPrescricoes')) || {};
+            if (!prescriptions[caseId]) {
+                prescriptions[caseId] = [];
+            }
+
+            // Para simplificar, permite apenas uma prescrição por aluno por caso.
+            // Remove prescrição anterior do mesmo aluno para o mesmo caso, se houver.
+            prescriptions[caseId] = prescriptions[caseId].filter(p => p.aluno !== studentName);
+
+            prescriptions[caseId].push({
+                aluno: studentName,
+                prescricao: prescriptionText
+            });
+
+            localStorage.setItem('alunoPrescricoes', JSON.stringify(prescriptions));
+            loadPrescriptions();
+            closePrescriptionModal();
+        }
+
+        function loadPrescriptions() {
+            const prescriptions = JSON.parse(localStorage.getItem('alunoPrescricoes')) || {};
+            
+            document.querySelectorAll('.prescriptions-container').forEach(container => {
+                const caseId = container.id.replace('prescriptions-container-', '');
+                
+                const title = container.querySelector('h3');
+                container.innerHTML = '';
+                if(title) container.appendChild(title);
+
+                if (prescriptions[caseId] && prescriptions[caseId].length > 0) {
+                    prescriptions[caseId].forEach(p => {
+                        const card = document.createElement('div');
+                        card.className = 'prescription-card';
+                        
+                        const title = document.createElement('h4');
+                        title.textContent = `Prescrição de: ${p.aluno}`;
+                        
+                        const text = document.createElement('p');
+                        text.textContent = p.prescricao;
+                        
+                        card.appendChild(title);
+                        card.appendChild(text);
+                        container.appendChild(card);
+                    });
+                } else {
+                    const noData = document.createElement('p');
+                    noData.textContent = 'Nenhuma prescrição salva para este caso ainda.';
+                    container.appendChild(noData);
+                }
+            });
+        }
+        
+        window.onload = loadPrescriptions;
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closePrescriptionModal();
+            }
+        }
+    </script>
+</body>
+</html>
